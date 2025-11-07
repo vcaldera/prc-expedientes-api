@@ -1,0 +1,35 @@
+port: "8082"
+apiInstance: "2635682"
+
+
+response:
+  timeout: "60000"
+  
+connection:
+  timeout: "10000"
+
+json:
+  logger:
+    application:
+      name: "prc-expedientes-api"
+      version: "1.0.0"
+      environmentName: "Development"
+      
+retry:
+  delay: "1000"
+
+
+
+sys-expedientes-aas:
+  host: "localhost"
+  hostcloud: "localhost"
+  port: "8083"
+  
+soap:
+  location: "classpath:ServicioPortafirmasUMU.WSDL"
+  service: "ServicioPortafirmasUMU"
+  port: "ServicioPortafirmasUMU"
+  address: "http://localhost:9090/portafirmas/services/ServicioPortafirmasUMU"
+    
+
+

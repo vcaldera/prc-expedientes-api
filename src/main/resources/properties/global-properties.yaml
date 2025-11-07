@@ -1,0 +1,38 @@
+port: "8081"
+apiInstance: "2635682"
+
+sys-expedientes-api:
+
+
+  documentosGet:
+    path: "api/v1/documentos/{id}"
+    
+  documentosDelete:
+    path: "api/v1/documentos/{id}"           
+
+  portafirmasSolicitud:
+    path: "api/v1/portaFirmas/solicitudes" 
+    
+  portafirmasUpload:
+    path: "api/v1/portaFirmas/documentos"
+   
+                                             
+  portafirmasFinal:
+    path: "api/v1/portaFirmas/finalizar"
+
+  documentosPost:
+    path: "api/v1/expedientes/{codigo}/documentos" 
+    
+  tercerosExpedientesPost:
+    path: "api/v1/expedientes/{codigo}/terceros"              
+    
+      
+  tercerosPost:
+    path: "api/v1/terceros"                          
+
+
+sys-expedientes-aas:
+  host: "sys-expedientes-api-bmygf7.internal-poj70l.deu-c1.eu1.cloudhub.io"
+
+  port: ""
+               

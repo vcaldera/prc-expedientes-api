@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd">
+	<flow name="post:\v1\terceros:application\json:prc-expedientes-api-config" doc:id="fc4d4ddf-3c8e-405d-a6a2-8d8e1f3a5650" >
+		<logger level="INFO" doc:name="START - INFO" doc:id="6aca47b0-fbd6-4b4a-9bd9-dfa869ee0928" message='#[%dw 2.0&#10;output application/json&#10;---&#10;&#10;{&#10;uriParams: if(attributes.uriParams?) write(attributes.uriParams,"application/json",{indent:false}) else null, &#10;queryParams: if(attributes.queryParams?) write(attributes.queryParams,"application/json",{indent:false}) else null&#10;}]' />
+		<set-variable value="#[%dw 2.0&#10;output application/json&#10;&#10;var path = &quot;/&quot; ++ Mule::p('sys-expedientes-api.tercerosPost.path')&#10;&#10;var headers =	&#10;{&#10;	&quot;client_id&quot;: p('secure::credentials.sys-expedientes-api.client_id') as String,&#10;	&quot;client_secret&quot;: p('secure::credentials.sys-expedientes-api.client_secret') as String,&#10;	&#10;}&#10;---&#10;{&#10;	method: 			&quot;POST&quot;,&#10;	path:				path,&#10;	body: 				payload,&#10;	headers: 			headers,&#10;	queryParameters: 	attributes.queryParams,&#10;	uriParameters: 		attributes.uriParams&#10;}]" doc:name="vars.requestParams" doc:id="d22f2671-e051-46c8-be0b-5aebd0e0e6cc" variableName="requestParams" />
+		<flow-ref doc:name="Flow Reference To utils subflow" doc:id="7e770f1f-dfd8-4a99-b31e-94f5c70f1a98" name="utils-v1-subflow" />
+		<choice doc:name="Choice" doc:id="20efd6dc-673e-4f1f-92f4-af7e54a86a67" >
+			<when expression="#[vars.requestParams.body.identificacion == 'DNI-MOCK']">
+				<set-payload value='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;    "message": "Tercero asociado al expediente correctamente",&#10;    "vinculo": {&#10;      "codigoExpediente": "EXP-2025-00123",&#10;      "idTercero": 15,&#10;      "enCalidadDe": "TESTIGO"&#10;    }&#10;  }]' doc:name="Set Payload" doc:id="6185c9f4-9046-41d1-aa6d-97b84f077085" />
+			</when>
+			<otherwise >
+				<set-variable value="#[%dw 2.0&#10;output application/json&#10;&#10;var path = &quot;/&quot; ++ Mule::p('sys-expedientes-api.tercerosExpedientesPost.path')&#10;&#10;var headers =	&#10;{&#10;	&quot;client_id&quot;: p('secure::credentials.sys-expedientes-api.client_id') as String,&#10;	&quot;client_secret&quot;: p('secure::credentials.sys-expedientes-api.client_secret') as String,&#10;	&#10;}&#10;---&#10;{&#10;	method: 			&quot;POST&quot;,&#10;	path:				path,&#10;	body: {&#10;		  &quot;idTercero&quot;: payload.tercero.id,&#10;		  &quot;enCalidadDe&quot;: vars.requestParams.body.enCalidadDe&#10;					  },&#10;	headers: 			headers,&#10;	queryParameters: 	attributes.queryParams default {},&#10;	uriParameters: 		{codigo: vars.requestParams.body.codigoExpediente}&#10;}]" doc:name="vars.requestParams1" doc:id="216bbc57-e4a1-4a44-b11f-707f37a6908f" variableName="requestParams1" />
+				<http:request method="#[vars.requestParams1.method]" doc:name="terceros expedientes" doc:id="e0120577-ec73-4f69-a621-73aa7c2a1d6d" config-ref="sys-expedientes_request_configuration" path="#[vars.requestParams1.path]" sendBodyMode="ALWAYS">
+			<error-mapping sourceType="HTTP:BAD_REQUEST" targetType="APP:BAD_REQUEST" />
+			<error-mapping sourceType="HTTP:CLIENT_SECURITY" targetType="APP:CLIENT_SECURITY" />
+			<error-mapping sourceType="HTTP:CONNECTIVITY" targetType="APP:CONNECTIVITY" />
+			<error-mapping sourceType="HTTP:FORBIDDEN" targetType="APP:FORBIDDEN" />
+			<error-mapping sourceType="HTTP:INTERNAL_SERVER_ERROR" targetType="APP:INTERNAL_SERVER_ERROR" />
+			<error-mapping sourceType="HTTP:METHOD_NOT_ALLOWED" targetType="APP:METHOD_NOT_ALLOWED" />
+			<error-mapping sourceType="HTTP:NOT_FOUND" targetType="APP:NOT_FOUND" />
+			<error-mapping sourceType="HTTP:PARSING" targetType="APP:PARSING" />
+			<error-mapping sourceType="HTTP:RETRY_EXHAUSTED" targetType="APP:RETRY_EXHAUSTED" />
+			<error-mapping sourceType="HTTP:SECURITY" targetType="APP:SECURITY" />
+			<error-mapping sourceType="HTTP:SERVICE_UNAVAILABLE" targetType="APP:SERVICE_UNAVAILABLE" />
+			<error-mapping sourceType="HTTP:TIMEOUT" targetType="APP:TIMEOUT" />
+			<error-mapping sourceType="HTTP:TOO_MANY_REQUESTS" targetType="APP:TOO_MANY_REQUESTS" />
+			<error-mapping sourceType="HTTP:UNAUTHORIZED" targetType="APP:UNAUTHORIZED" />
+			<error-mapping sourceType="HTTP:UNSUPPORTED_MEDIA_TYPE" targetType="APP:UNSUPPORTED_MEDIA_TYPE" />
+			<error-mapping sourceType="EXPRESSION" targetType="APP:EXPRESSION" />
+			<error-mapping sourceType="STREAM_MAXIMUM_SIZE_EXCEEDED" targetType="APP:STREAM_MAXIMUM_SIZE_EXCEEDED" />
+			<http:body><![CDATA[#[(vars.requestParams1.body default {})]]]></http:body>
+			<http:headers><![CDATA[#[output application/java
+---
+vars.requestParams1.headers]]]></http:headers>
+			<http:uri-params><![CDATA[#[output application/java
+---
+vars.requestParams1.uriParameters]]]></http:uri-params>
+			<http:query-params><![CDATA[#[output application/java
+---
+vars.requestParams1.queryParameters]]]></http:query-params>
+		</http:request>
+			</otherwise>
+		</choice>
+		<logger level="INFO" doc:name="END - INFO" doc:id="2251f4dd-5df9-425a-8a7d-056979fa1e31" message="#[%dw 2.0&#10;output application/json&#10;---&#10;&#10;payload]" />
+		<error-handler ref="Error_Handler" />
+	</flow>
+	</mule>

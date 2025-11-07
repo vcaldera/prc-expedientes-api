@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd">
+	<sub-flow name="utils-v1-subflow" doc:id="ba4d353d-7743-46ce-86f6-c52daf4e1533" >
+		<http:request method="#[vars.requestParams.method]" doc:name="Util Request" doc:id="5366615c-c01f-4327-890d-92bd68fefb1d" config-ref="sys-expedientes_request_configuration" path="#[vars.requestParams.path]" sendBodyMode="ALWAYS">
+			<error-mapping sourceType="HTTP:BAD_REQUEST" targetType="APP:BAD_REQUEST" />
+			<error-mapping sourceType="HTTP:CLIENT_SECURITY" targetType="APP:CLIENT_SECURITY" />
+			<error-mapping sourceType="HTTP:CONNECTIVITY" targetType="APP:CONNECTIVITY" />
+			<error-mapping sourceType="HTTP:FORBIDDEN" targetType="APP:FORBIDDEN" />
+			<error-mapping sourceType="HTTP:INTERNAL_SERVER_ERROR" targetType="APP:INTERNAL_SERVER_ERROR" />
+			<error-mapping sourceType="HTTP:METHOD_NOT_ALLOWED" targetType="APP:METHOD_NOT_ALLOWED" />
+			<error-mapping sourceType="HTTP:NOT_FOUND" targetType="APP:NOT_FOUND" />
+			<error-mapping sourceType="HTTP:PARSING" targetType="APP:PARSING" />
+			<error-mapping sourceType="HTTP:RETRY_EXHAUSTED" targetType="APP:RETRY_EXHAUSTED" />
+			<error-mapping sourceType="HTTP:SECURITY" targetType="APP:SECURITY" />
+			<error-mapping sourceType="HTTP:SERVICE_UNAVAILABLE" targetType="APP:SERVICE_UNAVAILABLE" />
+			<error-mapping sourceType="HTTP:TIMEOUT" targetType="APP:TIMEOUT" />
+			<error-mapping sourceType="HTTP:TOO_MANY_REQUESTS" targetType="APP:TOO_MANY_REQUESTS" />
+			<error-mapping sourceType="HTTP:UNAUTHORIZED" targetType="APP:UNAUTHORIZED" />
+			<error-mapping sourceType="HTTP:UNSUPPORTED_MEDIA_TYPE" targetType="APP:UNSUPPORTED_MEDIA_TYPE" />
+			<error-mapping sourceType="EXPRESSION" targetType="APP:EXPRESSION" />
+			<error-mapping sourceType="STREAM_MAXIMUM_SIZE_EXCEEDED" targetType="APP:STREAM_MAXIMUM_SIZE_EXCEEDED" />
+			<http:body ><![CDATA[#[(vars.requestParams.body default {})]]]></http:body>
+			<http:headers ><![CDATA[#[output application/java
+---
+vars.requestParams.headers]]]></http:headers>
+			<http:uri-params ><![CDATA[#[output application/java
+---
+vars.requestParams.uriParameters]]]></http:uri-params>
+			<http:query-params ><![CDATA[#[output application/java
+---
+vars.requestParams.queryParameters]]]></http:query-params>
+		</http:request>
+	</sub-flow>
+	</mule>
